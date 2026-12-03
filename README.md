@@ -74,8 +74,8 @@ Enable the submodule with:
 drush en marina_cf_cachetags
 ```
 
-On install it registers Purge's HTTP bundled purger (instance
-`marina_cf_cachetags`), enables the `coretags` queuer, the throttled late
+On install it registers the `marina_cf_cachetags` purger (instance
+`marina_cf_cachetags`, see **Retries** below), enables the `coretags` queuer, the throttled late
 runtime processor and the `cron` processor (disabling Purge's `lateruntime`),
 and empties the purge queue so nothing queued for a previous purger lingers.
 
@@ -163,7 +163,30 @@ without it ignore the header and every tag invalidation is a no-op. Objects
 cached before `CacheTagConfig` is enabled carry no tags — issue one `/*`
 invalidation after enabling it.
 
-To invalidate a tag by hand, hash it first:
+**Manual invalidation with Drush.** `marina_cf_cachetags` is the only purger,
+and it supports only the `tag` invalidation type (`invalidationtype: tag` in
+`purge_purger_http.settings.marina_cf_cachetags`). Pass the plain Drupal cache
+tag; it is hashed and prefixed like any other invalidation:
+
+```sh
+drush p:invalidate tag node:203
+```
+
+Every other Purge type (`url`, `wildcardurl`, `path`, `wildcardpath`,
+`domain`, `regex` and `everything`) fails with
+`There is no purger supporting '<type>', please install one!`. Drupal cannot
+clear the whole distribution; that needs a `/*` CloudFront invalidation.
+
+`drush p:invalidate` also needs Purge's `drush_purge_invalidate` processor.
+This module does not enable or disable the Drush processors, so whether a site
+has it depends on that site's existing Purge configuration. Check with
+`drush p:processor-ls`, and if it is missing:
+
+```sh
+drush p:processor-add drush_purge_invalidate
+```
+
+To invalidate a tag from outside Drupal, hash it first:
 
 ```sh
 aws cloudfront create-invalidation --distribution-id <id> \
