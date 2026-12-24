@@ -76,8 +76,9 @@ drush en marina_cf_cachetags
 
 On install it registers the `marina_cf_cachetags` purger (instance
 `marina_cf_cachetags`, see **Retries** below), enables the `coretags` queuer, the throttled late
-runtime processor and the `cron` processor (disabling Purge's `lateruntime`),
-and empties the purge queue so nothing queued for a previous purger lingers.
+runtime processor and the `cron` processor (disabling Purge's `lateruntime`).
+It does not empty the purge queue. Installing `tide_marina` does, so nothing
+queued for a previous purger lingers.
 
 **Processing.** The queue is sent at the end of a request, after the response,
 but at most once every 60 seconds across all requests. The first request after
